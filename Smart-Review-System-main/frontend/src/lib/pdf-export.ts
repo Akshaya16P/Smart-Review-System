@@ -1,0 +1,138 @@
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
+
+/**
+ * PDF Export Service
+ * Generates high-fidelity project dossiers using both data-driven 
+ * and visual-capture (html2canvas) methodologies.
+ */
+export const exportProjectToPDF = async (data: any, element?: HTMLElement | null) => {
+  const { project, team, reviews, documents, timeline } = data;
+  
+  // If element is provided, we can use html2canvas for a high-fidelity first page
+  // then add data-driven pages for details.
+  
+  const doc = new jsPDF('p', 'mm', 'a4');
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  
+  // Helper for text alignment
+  const centerText = (text: string, y: number, size = 12, style = 'normal') => {
+    doc.setFontSize(size);
+    doc.setFont('helvetica', style);
+    const textWidth = doc.getTextWidth(text);
+    doc.text(text, (pageWidth - textWidth) / 2, y);
+  };
+
+  if (element) {
+    // High-Fidelity Capture of the UI
+    const canvas = await html2canvas(element, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: '#0c0c0c',
+      logging: false
+    });
+    
+    const imgData = canvas.toDataURL('image/png');
+    const imgWidth = pageWidth;
+    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+    
+    // Add captured UI as the primary dossier view
+    doc.addImage(imgData, 'PNG', 0, 0, imgWidth, Math.min(imgHeight, pageHeight));
+    
+    // If UI is longer than one page, we could add more, but for a "dossier" 
+    // it's better to add structured data pages next.
+  } else {
+    // Fallback: Cover Page
+    doc.setFillColor(12, 12, 12);
+    doc.rect(0, 0, pageWidth, pageHeight, 'F');
+    doc.setTextColor(244, 121, 32);
+    centerText('SMART REVIEW SYSTEM', 60, 24, 'bold');
+    doc.setTextColor(255, 255, 255);
+    centerText('OFFICIAL PROJECT DOSSIER', 80, 14, 'bold');
+    doc.setDrawColor(244, 121, 32);
+    doc.line(40, 90, pageWidth - 40, 90);
+    centerText(project.title?.toUpperCase() || 'PROJECT TITLE', 120, 20, 'bold');
+  }
+
+  // 2. Structured Intelligence Section
+  doc.addPage();
+  doc.setTextColor(0, 0, 0);
+  doc.setFontSize(22);
+  doc.setFont('helvetica', 'bold');
+  doc.text('PROJECT INTELLIGENCE', 20, 30);
+  
+  doc.setFontSize(12);
+  doc.setFont('helvetica', 'bold');
+  doc.text('1. MISSION DESCRIPTION', 20, 45);
+  doc.setFont('helvetica', 'normal');
+  const splitDesc = doc.splitTextToSize(project.description || 'No description provided.', pageWidth - 40);
+  doc.text(splitDesc, 20, 52);
+  
+  let currentY = 52 + (splitDesc.length * 7);
+  
+  doc.setFont('helvetica', 'bold');
+  doc.text('2. PROBLEM ARCHITECTURE', 20, currentY + 10);
+  doc.setFont('helvetica', 'normal');
+  const splitProb = doc.splitTextToSize(project.problem_statement || 'N/A', pageWidth - 40);
+  doc.text(splitProb, 20, currentY + 17);
+  
+  currentY = currentY + 17 + (splitProb.length * 7);
+
+  // 3. Team Composition
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(14);
+  doc.text('3. OPERATIVE TEAM', 20, currentY + 20);
+  
+  doc.setFontSize(11);
+  const members = team.members_details || team.members || [];
+  members.forEach((m: any, i: number) => {
+      const mName = typeof m === 'string' ? m : (m.name || m.email);
+      doc.text(`[${i === 0 ? 'LEAD' : 'MEMBER'}] ${mName}`, 30, currentY + 30 + (i * 7));
+  });
+
+  // 4. Lifecycle Roadmap
+  doc.addPage();
+  doc.setFontSize(18);
+  doc.setFont('helvetica', 'bold');
+  doc.text('SYSTEM LIFECYCLE ROADMAP', 20, 30);
+  
+  const stages = timeline || project.timeline || [];
+  stages.forEach((s: any, i: number) => {
+      const y = 45 + (i * 20);
+      doc.setFontSize(12);
+      doc.setFont('helvetica', 'bold');
+      doc.text(`Phase ${s.stage || i + 1}: ${s.name || 'System Review'}`, 20, y);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.text(`Status: ${s.status || 'Verified'} | Sync Date: ${s.date ? new Date(s.date).toLocaleDateString() : 'TBD'}`, 20, y + 6);
+  });
+
+  // 5. Evaluation Transcripts
+  doc.addPage();
+  doc.setFontSize(18);
+  doc.setFont('helvetica', 'bold');
+  doc.text('EVALUATION TRANSCRIPTS', 20, 30);
+  
+  const revs = reviews || [];
+  revs.forEach((r: any, i: number) => {
+      const y = 45 + (i * 40);
+      if (y > 250) doc.addPage(); 
+      
+      doc.setFontSize(12);
+      doc.setFont('helvetica', 'bold');
+      doc.text(`PHASE ${r.stage} EVALUATION - SATURATION: ${r.marks}%`, 20, y);
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'italic');
+      const splitRem = doc.splitTextToSize(`"${r.remarks || 'No detailed remarks synchronized.'}"`, pageWidth - 40);
+      doc.text(splitRem, 20, y + 8);
+      doc.setFont('helvetica', 'normal');
+      doc.text(`Evaluator: ${r.reviewer?.name || r.reviewer || 'Project Panel'} | Date: ${new Date(r.reviewDate).toLocaleDateString()}`, 20, y + 8 + (splitRem.length * 5) + 5);
+  });
+
+  // 6. Final Sync
+  centerText(`Generated by Smart Review System v4.0 Production`, 285, 8);
+  
+  // Save the PDF
+  doc.save(`${project.title?.replace(/\s+/g, '_') || 'Project'}_Intelligence_Dossier.pdf`);
+};

@@ -1,0 +1,182 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
+
+    /* Core palette — deep black / electric accents */
+    --navy: 218 100% 40%;
+    --navy-dark: 218 100% 10%;
+    --gold: 36 100% 55%;
+    --gold-foreground: 0 0% 100%;
+    --alert-red: 0 100% 60%;
+    --success: 142 100% 50%;
+    --info: 199 100% 60%;
+    --warn: 38 100% 50%;
+    --purple: 271 100% 65%;
+
+    /* Semantic tokens — True Black Glow */
+    --background: 0 0% 2%;
+    --foreground: 0 0% 98%;
+    --card: 0 0% 5%;
+    --card-foreground: 0 0% 98%;
+    --card-alt: 0 0% 7%;
+    --popover: 0 0% 5%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 36 100% 55%;
+    --primary-foreground: 0 0% 0%;
+    --secondary: 0 0% 10%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 0 0% 10%;
+    --muted-foreground: 0 0% 60%;
+    --accent: 36 100% 55%;
+    --accent-foreground: 0 0% 0%;
+    --destructive: 0 100% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 12%;
+    --input: 0 0% 10%;
+    --ring: 36 100% 55%;
+    --radius: 0.75rem;
+
+    /* Table */
+    --table-hover: 0 0% 8%;
+    --table-alt: 0 0% 4%;
+    --card-border: 0 0% 12%;
+
+    /* Sidebar — absolute black */
+    --sidebar-background: 0 0% 3%;
+    --sidebar-foreground: 0 0% 90%;
+    --sidebar-primary: 36 100% 55%;
+    --sidebar-primary-foreground: 0 0% 0%;
+    --sidebar-accent: 0 0% 10%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 0 0% 8%;
+    --sidebar-ring: 36 100% 55%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    background-image:
+      radial-gradient(at 0% 0%, hsla(218, 100%, 40%, 0.12) 0px, transparent 50%),
+      radial-gradient(at 100% 0%, hsla(36, 100%, 55%, 0.08) 0px, transparent 50%),
+      radial-gradient(at 50% 100%, hsla(271, 100%, 65%, 0.05) 0px, transparent 50%);
+    background-attachment: fixed;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  h1 {
+    font-size: 1.75rem;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+
+  h2 {
+    font-size: 1.375rem;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  h3 {
+    font-size: 1.125rem;
+    line-height: 1.2;
+  }
+
+  h4 {
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+
+  /* Custom scrollbar for dark theme */
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+}
+
+@layer utilities {
+  .page-fade-in {
+    animation: pageFadeIn 200ms ease-out;
+  }
+
+  @keyframes pageFadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes spin {
+    from {
+      transform: rotate(0deg);
+    }
+
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .animate-spin {
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes pulse-glow {
+
+    0%,
+    100% {
+      box-shadow: 0 0 15px -5px hsl(var(--primary) / 0.5);
+    }
+
+    50% {
+      box-shadow: 0 0 25px 0px hsl(var(--primary) / 0.8);
+    }
+  }
+
+  .animate-glow {
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+
+  .glass {
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .gradient-gold-glow {
+    background: linear-gradient(135deg, hsl(36 100% 55% / 0.15) 0%, transparent 100%);
+    border-color: hsl(36 100% 55% / 0.2);
+  }
+
+  .black-glow {
+    box-shadow: 0 0 40px -10px rgba(0, 0, 0, 0.8);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, transparent 100%);
+  }
+}

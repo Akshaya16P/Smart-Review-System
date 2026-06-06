@@ -1,0 +1,12 @@
+{
+  "name": "ai-project-review-system",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "npm run --prefix frontend dev -- --host 0.0.0.0",
+    "build": "npm run --prefix frontend build",
+    "build:dev": "npm run --prefix frontend build:dev",
+    "preview": "npm run --prefix frontend preview -- --host 0.0.0.0"
+  }
+}
