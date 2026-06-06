@@ -4,6 +4,8 @@ import { app } from '../index.js';
 import User from '../models/user-model.js';
 import Team from '../models/team-model.js';
 import { generateAccessToken } from '../utils/jwt.js';
+import connectDB from '../config/db.js';
+import config from '../config/index.js';
 
 describe('Production Readiness & Security Tests', () => {
   let adminToken;
@@ -12,6 +14,7 @@ describe('Production Readiness & Security Tests', () => {
   let studentUser;
 
   beforeAll(async () => {
+    await connectDB(config.mongoUri);
     // Setup test users
     adminUser = await User.create({
       name: 'Test Admin',
@@ -25,7 +28,7 @@ describe('Production Readiness & Security Tests', () => {
       name: 'Test Student',
       email: 'teststudent@college.edu',
       password: 'password123',
-      role: 'TEAM_MEMBER',
+      role: 'LEADER',
       is_active: true
     });
 

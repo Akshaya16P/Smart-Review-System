@@ -310,7 +310,7 @@ const StudentDashboard: React.FC = () => {
                         </div>
                         <div className="flex items-center justify-between px-2">
                              <div className="text-[9px] font-black text-white/20 uppercase tracking-widest flex items-center gap-2">
-                                <Clock className="w-3 h-3" /> SYNCED {new Date(latestReview.reviewDate).toLocaleDateString()}
+                                <Clock className="w-3 h-3" /> SYNCED {new Date(latestReview.reviewDate || latestReview.review_date || latestReview.created_at).toLocaleDateString()}
                              </div>
                              <button onClick={() => navigate('/student/feedback')} className="text-[9px] font-black text-orange-500 uppercase tracking-widest hover:underline">Full Report</button>
                         </div>

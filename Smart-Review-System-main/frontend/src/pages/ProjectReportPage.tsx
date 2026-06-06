@@ -234,7 +234,7 @@ const ProjectReportPage: React.FC = () => {
                         <p className="text-sm text-white/60 leading-relaxed italic mb-8 font-medium">"{r.remarks}"</p>
                         <div className="pt-6 border-t border-white/[0.05] flex items-center justify-between">
                             <div className="text-[9px] font-black text-white/20 uppercase tracking-widest">{r.reviewer?.name || 'Authorized Panel'}</div>
-                            <div className="text-[9px] font-black text-white/20 uppercase tracking-widest">{new Date(r.reviewDate).toLocaleDateString()}</div>
+                            <div className="text-[9px] font-black text-white/20 uppercase tracking-widest">{new Date(r.reviewDate || r.review_date || r.created_at).toLocaleDateString()}</div>
                         </div>
                     </div>
                 ))}

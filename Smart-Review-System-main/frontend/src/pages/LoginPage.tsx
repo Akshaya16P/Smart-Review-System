@@ -4,6 +4,7 @@ import { Lock, Mail, Loader2, ArrowRight, ShieldCheck, CheckCircle2 } from 'luci
 import { useAuthStore } from '@/stores/auth-store';
 import { roleHomePaths } from '@/components/ProtectedRoute';
 import { toast } from 'sonner';
+import api from '@/lib/api';
 
 /**
  * SMART REVIEW SYSTEM - Premium Futuristic Login Page
@@ -25,8 +26,57 @@ const LoginPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
 
+  // Request Account States
+  const [isRequestModalOpen, setIsRequestModalOpen] = useState(false);
+  const [requestName, setRequestName] = useState('');
+  const [requestEmail, setRequestEmail] = useState('');
+  const [requestPassword, setRequestPassword] = useState('');
+  const [requestRole, setRequestRole] = useState('TEAM_MEMBER');
+  const [isSubmittingRequest, setIsSubmittingRequest] = useState(false);
+
   const login = useAuthStore((state) => state.login);
   const navigate = useNavigate();
+
+  const handleRequestAccount = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!requestName.trim() || !requestEmail.trim() || !requestPassword.trim()) {
+      toast.error('All fields are required');
+      return;
+    }
+
+    const collegeDomainRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.edu$/;
+    if (!collegeDomainRegex.test(requestEmail)) {
+      toast.error('Access restricted to authorized college email IDs (@*.edu)');
+      return;
+    }
+
+    setIsSubmittingRequest(true);
+    try {
+      const res = await api.post('/auth/register', {
+        name: requestName.trim(),
+        email: requestEmail.trim().toLowerCase(),
+        password: requestPassword,
+        role: requestRole
+      });
+
+      if (res.data?.success) {
+        toast.success('Account successfully registered! You can now login.');
+        setIsRequestModalOpen(false);
+        setRequestName('');
+        setRequestEmail('');
+        setRequestPassword('');
+        setRequestRole('TEAM_MEMBER');
+      } else {
+        toast.error(res.data?.message || 'Registration failed.');
+      }
+    } catch (error: any) {
+      const message = error?.response?.data?.message || error.message || 'Request failed. Please try again.';
+      toast.error(message);
+    } finally {
+      setIsSubmittingRequest(false);
+    }
+  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -205,6 +255,7 @@ const LoginPage: React.FC = () => {
 
                 <button
                   type="button"
+                  onClick={() => setIsRequestModalOpen(true)}
                   className="w-full py-3.5 border border-white/[0.06] text-white/30 font-black text-[8px] rounded-xl hover:bg-white/[0.02] hover:text-white/60 hover:border-white/[0.1] transition-all tracking-[0.36em] uppercase"
                 >
                   Request Account
@@ -254,6 +305,99 @@ const LoginPage: React.FC = () => {
 
         </div>
       </div>
+
+      {/* Request Account Modal */}
+      {isRequestModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-300">
+          <div className="bg-[#0c0c0c]/90 border border-white/[0.08] rounded-[40px] p-8 lg:p-12 shadow-[0_50px_100px_-20px_rgba(0,0,0,0.8)] relative w-full max-w-[500px] overflow-hidden group">
+            {/* Soft inner glow */}
+            <div className="absolute inset-0 bg-gradient-to-tr from-rose-500/[0.02] to-transparent opacity-100" />
+            
+            <div className="relative z-10 mb-8">
+              <h3 className="text-2xl font-black text-white mb-2 tracking-tight">Request Credentials</h3>
+              <p className="text-white/40 font-medium leading-relaxed text-[12px]">
+                Submit your request to register a new academic node.
+              </p>
+            </div>
+
+            <form onSubmit={handleRequestAccount} className="space-y-5 relative z-10">
+              {/* Full Name */}
+              <div className="space-y-2">
+                <label className="text-[8px] font-black uppercase tracking-[0.28em] text-white/30 ml-1">Full Name</label>
+                <input
+                  type="text"
+                  placeholder="John Doe"
+                  value={requestName}
+                  onChange={(e) => setRequestName(e.target.value)}
+                  className="w-full px-6 py-4 bg-white/[0.02] border border-white/[0.06] rounded-[18px] text-white placeholder-white/10 focus:border-rose-500/40 focus:bg-rose-500/[0.02] outline-none transition-all duration-500 text-sm"
+                  required
+                />
+              </div>
+
+              {/* Email */}
+              <div className="space-y-2">
+                <label className="text-[8px] font-black uppercase tracking-[0.28em] text-white/30 ml-1">College Email</label>
+                <input
+                  type="email"
+                  placeholder="user@college.edu"
+                  value={requestEmail}
+                  onChange={(e) => setRequestEmail(e.target.value)}
+                  className="w-full px-6 py-4 bg-white/[0.02] border border-white/[0.06] rounded-[18px] text-white placeholder-white/10 focus:border-rose-500/40 focus:bg-rose-500/[0.02] outline-none transition-all duration-500 text-sm"
+                  required
+                />
+              </div>
+
+              {/* Password */}
+              <div className="space-y-2">
+                <label className="text-[8px] font-black uppercase tracking-[0.28em] text-white/30 ml-1">Security Cipher</label>
+                <input
+                  type="password"
+                  placeholder="••••••••••••"
+                  value={requestPassword}
+                  onChange={(e) => setRequestPassword(e.target.value)}
+                  className="w-full px-6 py-4 bg-white/[0.02] border border-white/[0.06] rounded-[18px] text-white placeholder-white/10 focus:border-rose-500/40 focus:bg-rose-500/[0.02] outline-none transition-all duration-500 text-sm"
+                  required
+                />
+              </div>
+
+              {/* Role Select */}
+              <div className="space-y-2">
+                <label className="text-[8px] font-black uppercase tracking-[0.28em] text-white/30 ml-1">Assign Node Role</label>
+                <select
+                  value={requestRole}
+                  onChange={(e) => setRequestRole(e.target.value)}
+                  className="w-full px-6 py-4 bg-black border border-white/[0.06] rounded-[18px] text-white focus:border-rose-500/40 outline-none transition-all duration-500 text-sm"
+                  required
+                >
+                  <option value="TEAM_MEMBER">Student (Team Member)</option>
+                  <option value="LEADER">Student (Team Leader)</option>
+                  <option value="GUIDE">Faculty (Guide)</option>
+                  <option value="PANEL">Panel Reviewer</option>
+                  <option value="ADMIN">Administrator</option>
+                </select>
+              </div>
+
+              {/* Buttons */}
+              <div className="flex gap-4 pt-4">
+                <button
+                  type="button"
+                  onClick={() => setIsRequestModalOpen(false)}
+                  className="flex-1 py-4 border border-white/[0.06] text-white/40 font-black text-[10px] rounded-[18px] hover:bg-white/[0.02] hover:text-white/60 transition-all tracking-[0.16em] uppercase"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmittingRequest}
+                  className="flex-1 py-4 bg-gradient-to-r from-rose-600 to-orange-600 text-white font-black rounded-[18px] shadow-[0_15px_30px_rgba(244,63,94,0.3)] hover:scale-[1.01] active:scale-[0.99] transition-all disabled:opacity-50 tracking-[0.16em] text-[10px]"
+                >
+                  {isSubmittingRequest ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : 'SUBMIT REQUEST'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       <style>{`
         @keyframes float {

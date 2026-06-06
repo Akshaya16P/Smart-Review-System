@@ -60,6 +60,7 @@ export async function auth(req, res, next) {
 }
 
 export function authorize(...requiredRoles) {
+  const flatRoles = requiredRoles.flat();
   return (req, res, next) => {
     if (!req.user?.role) {
       return res.status(401).json({ success: false, message: 'Authentication required' });
@@ -67,7 +68,7 @@ export function authorize(...requiredRoles) {
 
     const userRole = normalizeRole(req.user.role);
     const userLevel = ROLE_HIERARCHY[userRole] || 0;
-    const normalizedRequiredRoles = requiredRoles.map((role) => normalizeRole(role));
+    const normalizedRequiredRoles = flatRoles.map((role) => normalizeRole(role));
 
     // Check if user has any of the required roles or a higher role in the hierarchy
     const hasPermission = normalizedRequiredRoles.some(role => {

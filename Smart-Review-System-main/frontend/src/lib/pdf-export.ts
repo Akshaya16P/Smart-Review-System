@@ -127,7 +127,7 @@ export const exportProjectToPDF = async (data: any, element?: HTMLElement | null
       const splitRem = doc.splitTextToSize(`"${r.remarks || 'No detailed remarks synchronized.'}"`, pageWidth - 40);
       doc.text(splitRem, 20, y + 8);
       doc.setFont('helvetica', 'normal');
-      doc.text(`Evaluator: ${r.reviewer?.name || r.reviewer || 'Project Panel'} | Date: ${new Date(r.reviewDate).toLocaleDateString()}`, 20, y + 8 + (splitRem.length * 5) + 5);
+      doc.text(`Evaluator: ${r.reviewer?.name || r.reviewer || 'Project Panel'} | Date: ${new Date(r.reviewDate || r.review_date || r.created_at).toLocaleDateString()}`, 20, y + 8 + (splitRem.length * 5) + 5);
   });
 
   // 6. Final Sync
